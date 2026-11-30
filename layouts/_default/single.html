@@ -33,26 +33,16 @@
   </nav>
   {{ end }}
 
-  {{ $key := .RelPermalink | strings.TrimPrefix "/" | strings.TrimSuffix ".html" | replaceRE "/" "__" }}
-  {{ $comments := index site.Data.comments $key }}
   {{ if strings.Contains .Content "video-embed" }}
   <script src="/js/video.js" defer></script>
   {{ end }}
 
-  {{ with $comments }}
-  <section class="comments" id="komentare">
-    <h2>Komentáře ({{ len . }})</h2>
-    {{ range . }}
-    <div class="comment">
-      <div class="comment__head">
-        <span class="comment__author">{{ .author }}</span>
-        <time datetime="{{ .date }}">{{ partial "date.html" .date }} · {{ (time.AsTime .date).Format "15:04" }}</time>
-      </div>
-      <div class="comment__text">{{ .text | safeHTML }}</div>
-    </div>
-    {{ end }}
-    <p class="comments__note">Diskuze je uzavřená. Původní komentáře z Bloggeru jsou zachovány výše, nový systém komentářů bude doplněn.</p>
-  </section>
-  {{ end }}
+  {{ partial "comments.html" . }}
 </article>
+{{ end }}
+{{ define "scripts" }}
+{{- if and (eq .Section "zpravy") site.Params.comments.enabled site.Data.comments_token.token -}}
+  {{- $cjs := resources.Get "js/comments.js" | minify | fingerprint "sha256" }}
+  <script type="module" src="{{ $cjs.RelPermalink }}" integrity="{{ $cjs.Data.Integrity }}"></script>
+{{- end -}}
 {{ end }}

@@ -6,7 +6,7 @@ url: "/ochrana-udaju.html"
 outputs: ["html"]
 ---
 
-Web **Novinky z KLDR** (`kcna.ondralinek.cz`) je statický archiv blogu provozovaný bez uživatelských účtů, bez formulářů a bez reklamních či analytických nástrojů třetích stran.
+Web **Novinky z KLDR** (`kcna.ondralinek.cz`) je statický archiv blogu provozovaný bez uživatelských účtů a bez reklamních či analytických nástrojů třetích stran.
 
 ## Správce osobních údajů
 
@@ -31,9 +31,13 @@ Při každé návštěvě zaznamenává webový server běžné provozní protok
 - **Právní základ:** oprávněný zájem správce podle čl. 6 odst. 1 písm. f) nařízení GDPR.
 - **Doba uchování:** protokoly slouží výhradně k technickému provozu, nepředávají se třetím stranám a jsou pravidelně automaticky mazány.
 
-## Archivované komentáře
+## Komentáře
 
-U části starších článků jsou zobrazeny původní komentáře převzaté z dřívějšího blogu na službě Blogger. Diskuze na webu je uzavřená a nové komentáře nelze přidávat. Pokud některý archivovaný komentář obsahuje vaše osobní údaje a přejete si jejich odstranění, napište na výše uvedenou e-mailovou adresu.
+Pokud pod zprávou odešlete komentář, vámi zvolené jméno a text příspěvku se uloží do vlastní databáze SQLite na našem serveru `comments.ondralinek.cz`. Po kliknutí na ověřovací odkaz v e-mailu (platný 24 hodin) projde pouze jméno a text příspěvku krátkou automatickou kontrolou proti spamu a zneužití (rozhraní DeepSeek API bez nástrojů) a po schválení se komentář staticky vloží přímo do HTML stránky článku.
+
+Vaše e-mailová adresa slouží výhradně k doručení ověřovacího odkazu — nikdy se nepředává moderaci, nezveřejňuje ani neukládá v čitelné podobě. Pro omezení hromadného zneužití se uchovává pouze její jednosměrný kryptografický otisk (SHA-256). Nepotvrzené komentáře jsou po uplynutí platnosti odkazu automaticky smazány.
+
+U části starších zpráv z let 2010–2013 jsou zachovány také původní komentáře převzaté z dřívějšího blogu na službě Blogger. Pokud některý zveřejněný nebo archivovaný komentář obsahuje vaše osobní údaje a přejete si jejich odstranění, napište na výše uvedenou e-mailovou adresu.
 
 ## E-mailová komunikace
 
@@ -45,4 +49,4 @@ Podle nařízení Evropského parlamentu a Rady (EU) 2016/679 (GDPR) máte práv
 
 ---
 
-*Poslední aktualizace: 25. listopadu 2026.*
+*Poslední aktualizace: 30. listopadu 2026.*

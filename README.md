@@ -86,8 +86,9 @@ Podrobnosti (DNS cutover, TLS, rollback, pinned Hugo): [deploy/DEPLOY.md](deploy
 
 ## Poznámky
 
-- Komentáře jsou v repozitáři jen jako data ([data/comments](data/comments)); nový
-  komentovací systém se doplní později.
+- Původní komentáře z Bloggeru jsou zachovány jako statická data ([data/comments](data/comments));
+  nové komentáře zajišťuje vlastní podepsaná služba `comments.ondralinek.cz` s ověřením e-mailu
+  v duchu KLDR a statickým vkládáním schválených příspěvků při buildu (`hugo-build-with-comments`).
 - 209 obrázků z původních příspěvků bylo na serverech, které už neexistují
   (`kcna.kp`, `rodong.rep.kp`); místo nich se zobrazuje neutrální zástupný obrázek.
 - Zdrojový blog na Bloggeru zůstává nedotčený — tento repozitář je nezávislá kopie.

@@ -446,31 +446,63 @@ a:hover {
 
 /* ---------- comments ---------- */
 
+.visually-hidden:where(:not(:focus-within, :active)) {
+  position: absolute !important;
+  clip-path: inset(50%) !important;
+  overflow: hidden !important;
+  inline-size: 1px !important;
+  block-size: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  white-space: nowrap !important;
+}
+
 .comments {
-  margin-top: 3rem;
-  padding-top: 1.2rem;
-  border-top: 2px solid var(--ink);
+  margin-block-start: 3rem;
+  padding-block-start: 1.4rem;
+  border-block-start: 2px solid var(--ink);
+}
+
+.comments-header {
+  margin-block-end: 1rem;
+}
+
+.comments-kicker {
+  margin: 0 0 0.25rem;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--red);
 }
 
 .comments h2 {
-  margin: 0 0 1rem;
-  font-size: 0.82rem;
+  margin: 0;
+  font-size: 1.1rem;
   font-weight: 800;
-  letter-spacing: 0.16em;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--ink);
 }
 
+.comments-empty {
+  margin: 0 0 1.4rem;
+  font-family: var(--serif);
+  font-style: italic;
+  color: var(--muted);
+}
+
 .comment {
   padding: 0.9rem 0;
-  border-bottom: 1px dashed var(--line);
+  border-block-end: 1px dashed var(--line);
 }
 
 .comment__head {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  gap: 0.2rem 0.7rem;
+  gap: 0.25rem 0.7rem;
   font-size: 0.74rem;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -482,11 +514,19 @@ a:hover {
   color: var(--ink);
   text-transform: none;
   letter-spacing: 0;
-  font-size: 0.9rem;
+  font-size: 0.92rem;
+}
+
+.comment__badge {
+  padding: 0.08rem 0.45rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  font-size: 0.65rem;
+  font-weight: 600;
 }
 
 .comment__text {
-  margin-top: 0.35rem;
+  margin-block-start: 0.35rem;
   font-family: var(--serif);
   font-size: 1rem;
   line-height: 1.65;
@@ -494,13 +534,149 @@ a:hover {
   overflow-wrap: break-word;
 }
 
-.comments__note {
-  margin-top: 1.4rem;
-  padding: 0.85rem 1rem;
+.comment__text--plain {
+  white-space: pre-wrap;
+}
+
+.comment-form {
+  display: grid;
+  gap: 1.25rem;
+  margin-block-start: 1.8rem;
+  padding: clamp(1.2rem, 3vw, 1.6rem);
   background: var(--surface);
-  border-left: 3px solid var(--blue);
+  border: 1px solid var(--line);
+  border-block-start: 3px solid var(--red);
+  border-radius: var(--radius);
+}
+
+.comment-form h3 {
+  margin: 0;
+  font-size: 0.92rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+
+.comment-field {
+  display: grid;
+  gap: 0.3rem;
+}
+
+.comment-field label {
+  font-weight: 700;
+  font-size: 0.92rem;
+  color: var(--ink);
+}
+
+.comment-field label span[aria-hidden="true"] {
+  color: var(--red);
+}
+
+.field-hint {
+  font-size: 0.84rem;
+  line-height: 1.45;
+  color: var(--muted);
+}
+
+.comment-field input,
+.comment-field textarea {
+  inline-size: 100%;
+  min-block-size: 3rem;
+  padding: 0.7rem 0.85rem;
+  font: inherit;
+  font-size: max(1rem, 1em);
+  line-height: 1.5;
+  background: var(--paper);
+  color: var(--ink);
+  border: 1px solid #767676;
+  border-radius: var(--radius);
+}
+
+@media (pointer: coarse) {
+  .comment-field input,
+  .comment-field textarea,
+  .btn-submit {
+    min-block-size: 3.25rem;
+  }
+}
+
+.comment-field textarea {
+  resize: vertical;
+  min-block-size: 7.5rem;
+}
+
+.comment-field :is(input, textarea):focus-visible,
+.btn-submit:focus-visible {
+  outline: 3px solid var(--blue);
+  outline-offset: 2px;
+}
+
+.comment-field :is(input, textarea):is(:user-invalid, .user-invalid-fallback) {
+  border-color: var(--red);
+  border-width: 2px;
+  background-color: rgba(216, 31, 42, 0.06);
+}
+
+.field-error {
+  display: none;
+  margin: 0.15rem 0 0;
   font-size: 0.86rem;
+  font-weight: 600;
+  color: var(--red-dark);
+}
+
+.comment-field :is(input, textarea):is(:user-invalid, .user-invalid-fallback) + .field-error {
+  display: block;
+}
+
+.comment-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.btn-submit {
+  min-block-size: 3rem;
+  padding: 0.7rem 1.35rem;
+  background: var(--red);
+  border-color: var(--red);
+  color: #fff;
+  cursor: pointer;
+}
+
+.btn-submit:hover {
+  background: var(--red-dark);
+  border-color: var(--red-dark);
+}
+
+.btn-submit:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+
+.comment-form-status {
+  margin: 0;
+  min-block-size: 1.4em;
+  font-size: 0.92rem;
+  line-height: 1.5;
   color: var(--body);
+}
+
+.comment-form-status:empty {
+  display: none;
+}
+
+.comment-form-status[data-state="ok"] {
+  padding: 0.75rem 0.95rem;
+  background: var(--paper);
+  border-inline-start: 3px solid var(--blue);
+  color: var(--ink);
+}
+
+.comment-form-status[data-state="error"] {
+  color: var(--red-dark);
+  font-weight: 600;
 }
 
 /* ---------- sidebar ---------- */

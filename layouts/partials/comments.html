@@ -1,0 +1,151 @@
+{{- $cfg := site.Params.comments -}}
+{{- $token := "" -}}
+{{- with site.Data.comments_token -}}
+  {{- with .token -}}
+    {{- $token = . -}}
+  {{- end -}}
+{{- end -}}
+{{- $key := .RelPermalink | strings.TrimPrefix "/" | strings.TrimSuffix ".html" | replaceRE "/" "__" -}}
+{{- $legacy := slice -}}
+{{- with site.Data.comments -}}
+  {{- with index . $key -}}
+    {{- $legacy = . -}}
+  {{- end -}}
+{{- end -}}
+{{- $published := slice -}}
+{{- with site.Data.comments_published -}}
+  {{- with .posts -}}
+    {{- with index . $.RelPermalink -}}
+      {{- $published = . -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- $total := add (len $legacy) (len $published) -}}
+{{- if and $cfg.enabled (or $token (gt $total 0)) -}}
+<section
+  class="comments"
+  id="comments"
+  aria-labelledby="comments-heading"
+  {{- if $token }}
+  data-comments
+  data-comments-endpoint="{{ $cfg.endpoint }}"
+  data-comments-site="{{ $cfg.site }}"
+  data-comments-post="{{ .RelPermalink }}"
+  data-comments-url="{{ .Permalink }}"
+  data-comments-lang="cs"
+  data-comments-token="{{ $token }}"
+  data-msg-sending="Odesílám depeši…"
+  data-msg-sent="Čest práci, soudruhu! Pokud byly údaje platné, poslali jsme vám e-mail s ověřovacím odkazem (platnost 24 hodin). Po kliknutí a krátké prověrce se váš příspěvek během několika minut objeví pod zprávou."
+  data-msg-submit-error="Spojení s ústřední redakcí se nezdařilo. Zkuste to prosím za chvíli znovu."
+  {{- end }}
+>
+  <span id="komentare" aria-hidden="true"></span>
+  <header class="comments-header">
+    <p class="comments-kicker"><span class="star" aria-hidden="true">★</span> Hlas lidu · Soudružská diskuze</p>
+    <h2 id="comments-heading">Komentáře{{ if gt $total 0 }} ({{ $total }}){{ end }}</h2>
+  </header>
+
+  {{- if gt $total 0 }}
+  <div class="comment-list">
+    {{- range $legacy }}
+    <div class="comment">
+      <div class="comment__head">
+        <span class="comment__author">{{ .author }}</span>
+        <time datetime="{{ .date }}">{{ partial "date.html" .date }} · {{ (time.AsTime .date).Format "15:04" }}</time>
+        <span class="comment__badge">Archiv Blogger</span>
+      </div>
+      <div class="comment__text">{{ .text | safeHTML }}</div>
+    </div>
+    {{- end }}
+    {{- range $published }}
+    <div class="comment" id="comment-{{ .id }}">
+      <div class="comment__head">
+        <span class="comment__author">{{ .author }}</span>
+        <time datetime="{{ .published_at }}">{{ partial "date.html" .published_at }} · {{ (time.AsTime .published_at).Format "15:04" }}</time>
+      </div>
+      <div class="comment__text comment__text--plain">{{ .body }}</div>
+    </div>
+    {{- end }}
+  </div>
+  {{- else }}
+  <p class="comments-empty">Zatím tu nejsou žádné soudružské příspěvky. Buďte první!</p>
+  {{- end }}
+
+  {{- if $token }}
+  <form class="comment-form" method="post" action="{{ $cfg.endpoint }}/v1/comments" aria-labelledby="comment-form-heading" data-comment-form>
+    <h3 id="comment-form-heading">Přidat soudružský příspěvek</h3>
+
+    <div class="comment-field">
+      <label for="comment-author">Jméno soudruha / soudružky <span aria-hidden="true">*</span></label>
+      <span id="comment-author-hint" class="field-hint">Zobrazí se veřejně u příspěvku (max. 80 znaků).</span>
+      <input
+        id="comment-author"
+        name="author"
+        type="text"
+        autocomplete="name"
+        enterkeyhint="next"
+        required
+        maxlength="80"
+        aria-invalid="false"
+        aria-describedby="comment-author-hint"
+        data-error="comment-author-error"
+      >
+      <p id="comment-author-error" class="field-error"><span role="img" aria-label="Chyba">⚠</span> Zadejte prosím své jméno (1–80 znaků).</p>
+    </div>
+
+    <div class="comment-field">
+      <label for="comment-email">E-mail <span aria-hidden="true">*</span></label>
+      <span id="comment-email-hint" class="field-hint">Slouží jen k zaslání ověřovací depeše (platnost 24 h). Nikdy se nezveřejňuje ani neukládá v čitelné podobě.</span>
+      <input
+        id="comment-email"
+        name="email"
+        type="email"
+        inputmode="email"
+        autocomplete="email"
+        autocorrect="off"
+        autocapitalize="none"
+        spellcheck="false"
+        enterkeyhint="next"
+        required
+        maxlength="254"
+        aria-invalid="false"
+        aria-describedby="comment-email-hint"
+        data-error="comment-email-error"
+      >
+      <p id="comment-email-error" class="field-error"><span role="img" aria-label="Chyba">⚠</span> Zadejte prosím platnou e-mailovou adresu (např. soudruh@example.cz).</p>
+    </div>
+
+    <div class="comment-field">
+      <label for="comment-body">Příspěvek <span aria-hidden="true">*</span></label>
+      <span id="comment-body-hint" class="field-hint">Prostý text, 2–4000 znaků. Čest práci!</span>
+      <textarea
+        id="comment-body"
+        name="body"
+        rows="4"
+        required
+        minlength="2"
+        maxlength="4000"
+        aria-invalid="false"
+        aria-describedby="comment-body-hint"
+        data-error="comment-body-error"
+      ></textarea>
+      <p id="comment-body-error" class="field-error"><span role="img" aria-label="Chyba">⚠</span> Napište prosím svůj příspěvek (alespoň 2 znaky).</p>
+    </div>
+
+    <div class="visually-hidden" aria-hidden="true">
+      <label for="comment-website">Website</label>
+      <input id="comment-website" name="website" type="text" tabindex="-1" autocomplete="off">
+    </div>
+
+    <div class="comment-actions">
+      <button type="submit" class="btn btn-submit" data-comment-submit>★ Odeslat ověřovací depeši</button>
+    </div>
+
+    <p class="comment-form-status" role="status" aria-live="polite" data-comment-form-status></p>
+    <noscript>
+      <p class="field-hint">Pro podepsání a odeslání nového příspěvku je potřeba JavaScript.</p>
+    </noscript>
+  </form>
+  {{- end }}
+</section>
+{{- end -}}

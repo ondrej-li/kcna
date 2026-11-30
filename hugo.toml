@@ -22,6 +22,11 @@ enableEmoji = false
   author = "Ondřej Linek"
   contact = "ondrej.linek (zavináč) gmail.com"
 
+[params.comments]
+  enabled = true
+  site = "kcna"
+  endpoint = "https://comments.ondralinek.cz"
+
 [markup.goldmark.renderer]
   unsafe = true
 
