@@ -13,11 +13,15 @@ if (root && form) {
   const postURL = root.dataset.commentsUrl || window.location.href;
   const lang = root.dataset.commentsLang || document.documentElement.lang || "cs";
   const buildToken = root.dataset.commentsToken || "";
+  const powBits = Number.parseInt(root.dataset.commentsPowBits || "0", 10) || 0;
+  const powRounds = Number.parseInt(root.dataset.commentsPowRounds || "4", 10) || 4;
+  const powWorkerURL = root.dataset.commentsPowWorker || "";
 
   const submitBtn = form.querySelector("[data-comment-submit]");
   const formStatusEl = form.querySelector("[data-comment-form-status]");
 
   const msg = {
+    verifying: root.dataset.msgVerifying || "Prověřuji depeši…",
     sending: root.dataset.msgSending || "Odesílám depeši…",
     sent: root.dataset.msgSent || "Zkontrolujte prosím e-mail a potvrďte svůj příspěvek.",
     submitError: root.dataset.msgSubmitError || "Spojení se službou komentářů se nezdařilo.",
@@ -43,6 +47,57 @@ if (root && form) {
     return Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, "0")).join("");
   };
 
+  const digestMeetsTarget = (bytes, bits) => {
+    const fullBytes = bits >>> 3;
+    const remBits = bits & 7;
+    for (let i = 0; i < fullBytes; i++) {
+      if (bytes[i] !== 0) return false;
+    }
+    if (remBits === 0) return true;
+    return (bytes[fullBytes] >>> (8 - remBits)) === 0;
+  };
+
+  const solvePoWFallback = async (prefix, bits, rounds) => {
+    const results = new Array(rounds);
+    for (let r = 0; r < rounds; r++) {
+      const roundPrefix = `${prefix}${r}\n`;
+      for (let counter = 0; ; counter++) {
+        const digest = await crypto.subtle.digest("SHA-256", encoder.encode(roundPrefix + counter));
+        if (digestMeetsTarget(new Uint8Array(digest), bits)) {
+          results[r] = String(counter);
+          break;
+        }
+        if ((counter & 0xff) === 0xff) {
+          await new Promise((resolve) => setTimeout(resolve, 0));
+        }
+      }
+    }
+    return results.join(",");
+  };
+
+  const solvePoW = (prefix, bits, rounds) => {
+    if (bits <= 0) return Promise.resolve("");
+    if (typeof Worker !== "undefined" && powWorkerURL) {
+      return new Promise((resolve) => {
+        try {
+          const worker = new Worker(powWorkerURL);
+          worker.onmessage = (event) => {
+            worker.terminate();
+            resolve(event.data?.solution || "");
+          };
+          worker.onerror = () => {
+            worker.terminate();
+            solvePoWFallback(prefix, bits, rounds).then(resolve);
+          };
+          worker.postMessage({ prefix, bits, rounds });
+        } catch {
+          solvePoWFallback(prefix, bits, rounds).then(resolve);
+        }
+      });
+    }
+    return solvePoWFallback(prefix, bits, rounds);
+  };
+
   let cachedKeyPromise = null;
   const getHmacKey = () => {
     if (!cachedKeyPromise) {
@@ -57,18 +112,25 @@ if (root && form) {
     return cachedKeyPromise;
   };
 
-  const signPostHeaders = async (rawBody) => {
+  const signPostHeaders = async (rawBody, onPoWStart) => {
     const ts = String(Math.floor(Date.now() / 1000));
     const nonce = randomHex(16);
-    const canonical = `POST\n${site}\n${post}\n${ts}\n${nonce}\n${await sha256Hex(rawBody)}`;
+    const bodyHash = await sha256Hex(rawBody);
+    const canonical = `POST\n${site}\n${post}\n${ts}\n${nonce}\n${bodyHash}`;
     const key = await getHmacKey();
     const sigBuf = await crypto.subtle.sign("HMAC", key, encoder.encode(canonical));
-    return {
+    const headers = {
       "X-Comments-Token": buildToken,
       "X-Comments-Timestamp": ts,
       "X-Comments-Nonce": nonce,
       "X-Comments-Signature": toBase64Url(sigBuf),
     };
+    if (powBits > 0) {
+      onPoWStart?.();
+      const powPrefix = `pow\n${site}\n${post}\n${ts}\n${nonce}\n${bodyHash}\n`;
+      headers["X-Comments-PoW"] = await solvePoW(powPrefix, powBits, powRounds);
+    }
+    return headers;
   };
 
   // List the field's error message (data-error) in aria-describedby only while shown:
@@ -212,11 +274,14 @@ if (root && form) {
 
     const rawBody = JSON.stringify(payload);
     submitBtn.disabled = true;
-    formStatusEl.textContent = msg.sending;
+    formStatusEl.textContent = powBits > 0 ? msg.verifying : msg.sending;
     formStatusEl.dataset.state = "pending";
 
     try {
-      const headers = await signPostHeaders(rawBody);
+      const headers = await signPostHeaders(rawBody, () => {
+        formStatusEl.textContent = msg.verifying;
+      });
+      formStatusEl.textContent = msg.sending;
       const res = await fetch(`${endpoint}/v1/comments`, {
         method: "POST",
         headers: {
