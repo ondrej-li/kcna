@@ -26,6 +26,8 @@ enableEmoji = false
   enabled = true
   site = "kcna"
   endpoint = "https://comments.ondralinek.cz"
+  pow_bits = 17
+  pow_rounds = 4
 
 [markup.goldmark.renderer]
   unsafe = true
