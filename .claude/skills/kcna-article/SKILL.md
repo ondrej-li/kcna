@@ -89,9 +89,17 @@ so use a past time. Reuse taxonomy names already in the archive (`Kim Jong Un`,
   `git diff --check` is clean.
 - Do not run Hugo on this box; CI builds with Hugo 0.146.0.
 - Commit directly to `main` and push.
-- Check the `CI` run on `main`, wait for `kcna-autodeploy.timer` (up to ~5
-  minutes), and confirm both the live article URL and the image URL return
-  HTTP 200.
+- **Observe the deployment after every publication — do not stop at `git push`:**
+  1. Confirm the `CI` run on `main` finishes with `success`.
+  2. Wait for the `site-deploy` timer (up to two 5-minute cycles / 10 minutes)
+     and confirm `site-status --site kcna`,
+     `curl -fsS https://kcna.ondralinek.cz/deployed.json`, and
+     `git rev-parse origin/main` all report the exact pushed commit.
+  3. Confirm the live article URL and every newly added image URL return HTTP
+     200 on `https://kcna.ondralinek.cz`.
+  4. If the live commit has not advanced after two timer cycles, inspect
+     `journalctl -u site-deploy -n 50` and report the expected vs. live commit;
+     never claim the article is published without live verification.
 - Do not open a pull request, tag a release, or edit `data/comments/`.
 
 ## Reference

@@ -1,5 +1,7 @@
 # CLAUDE.md — kcna
 
+(`AGENTS.md` symlinks here.)
+
 Static Hugo archive of a KCNA (North Korean news agency) blog, published at
 **kcna.ondralinek.cz**. The [README](README.md) is Czech and is the author's
 guide; [`docs/AUTHORING.md`](docs/AUTHORING.md) is the article template;
@@ -35,7 +37,9 @@ compiles `tools/` with `python3 -m compileall`.
 
 This is a hobby site: **commit directly to `main`**. No feature branch and no
 pull request are needed for content or routine site changes; every push to
-`main` is published by the autodeploy timer within ~5 minutes.
+`main` is published by the autodeploy timer within ~5 minutes. **Never treat
+`git push` as finished** — always observe the CI run and the live deployment
+until the pushed commit is verified live (see [Deploying this site](#deploying-this-site)).
 
 ## Adding a post
 
@@ -61,7 +65,10 @@ house rules are:
   `/RRRR/MM/<slug>.html`.
 - Download images into `static/img/RRRR/MM/` and credit KCNA; never hot-link.
 - Check the front matter, HTML and `git diff --check`, commit directly to
-  `main`, push, and confirm the CI build. The autodeploy timer publishes it.
+  `main`, push, and **observe the deployment through to live verification**:
+  confirm CI succeeds, wait for the deploy timer to land the commit in
+  `site-status` and `deployed.json`, and verify the live article and all new
+  image URLs return HTTP 200.
 
 ## Deploy
 
@@ -106,7 +113,13 @@ https://kcna.ondralinek.cz is published by the **deploy** account from this repo
 deploy: there is no publish command, and `sudo vps-site publish` refuses this
 web root (one writer per root, and it is not this account).
 
-Verify after merging, and give it up to ten minutes:
+**Mandatory after every publication — do not stop at `git push`.** Actively
+observe the deployment after every push to `main` (giving it up to ten minutes /
+two timer cycles) before reporting completion:
+
+1. Confirm the GitHub Actions CI run on `main` completes with success.
+2. Wait for the `site-deploy` timer to pick up the commit and verify all three
+   commit hashes match:
 
 ```sh
 site-status --site kcna
@@ -114,9 +127,15 @@ curl -fsS https://kcna.ondralinek.cz/deployed.json           # {"commit": "...",
 git -C ~/repos/kcna rev-parse origin/main
 ```
 
-The three commits must match. If it has not moved after two timer cycles, read
-`journalctl -u site-deploy -n 50`, report the commit that should be live and the
-one that is, and do not rsync into `/var/www` or edit a live file to compensate.
+3. Verify the newly published page URL(s) and every newly added image URL return
+   HTTP 200 on `https://kcna.ondralinek.cz` (and re-run
+   `web-launch-check https://kcna.ondralinek.cz` when pages, templates, scripts
+   or headers changed).
+4. If the live commit has not moved after two timer cycles, read
+   `journalctl -u site-deploy -n 50`, report the commit that should be live and
+   the one that is, and do not rsync into `/var/www` or edit a live file to
+   compensate. Never report a publication as live until verified.
+
 The `static-site-deploy` skill has the full procedure.
 
 ## Writing HTML and CSS
